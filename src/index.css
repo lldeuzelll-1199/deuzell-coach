@@ -1,0 +1,23 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap");
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: #14181C;
+  color: #F3EFE6;
+  font-family: "Inter", sans-serif;
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+/* Sans ça, Chrome affiche la liste déroulante des <select> avec un fond clair
+   par défaut alors que le texte hérite de notre couleur claire (C.text) :
+   les options ne sont lisibles qu'au survol/surbrillance. color-scheme force
+   le rendu natif du menu déroulant en thème sombre. */
+select { color-scheme: dark; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #333C45; border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }
