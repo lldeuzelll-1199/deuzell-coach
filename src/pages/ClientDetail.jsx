@@ -418,8 +418,24 @@ function IndivContentModal({ type, userId, content, onClose, onChanged }) {
     return d;
   });
 
+  // Resynchronise les brouillons quand `content` est rechargé (après save/clear,
+  // le parent refait un fetch et passe un nouvel objet `content`). Sans ça,
+  // "revenir au général" supprimait bien la surcharge en base mais le texte
+  // restait affiché dans le textarea — au risque qu'un "Enregistrer" ultérieur
+  // recrée aussitôt la surcharge qu'on venait d'effacer.
+  useEffect(() => {
+    const d = {};
+    for (const t of topics) d[t.id] = (content[t.id] || []).join("\n\n");
+    setDrafts(d);
+  }, [content]);
+
   const save = async (topicId) => {
     const paragraphs = drafts[topicId].split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+    // Un textarea vidé puis "Enregistrer" doit se comporter comme "revenir au
+    // général" (c'est ce que dit le texte d'aide juste au-dessus) plutôt que
+    // de créer une surcharge fantôme avec paragraphs=[] : sinon la tuile
+    // s'affiche vide côté mobile au lieu de retomber sur le contenu général.
+    if (paragraphs.length === 0) return clear(topicId);
     if (type === "mindset") await api.upsertMindsetIndiv(userId, topicId, paragraphs);
     else await api.upsertNutritionIndiv(userId, topicId, paragraphs);
     onChanged();
